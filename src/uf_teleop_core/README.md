@@ -214,9 +214,10 @@ Loading order is: check the system XVSDK → preload `libtbb.so.2` → load `lib
 
 `from uf_teleop_core.devices.gello import GelloDevice`
 
-- `GelloDevice(port=None, joint_ids=..., joint_signs=..., start_joints=..., gripper_id=8, torque_joint_ids=None)` — lazily imports the `gello` package in `connect()`.
-- `connect()` reads the current leader-arm joints, computes the zero offsets, optionally enables torque mode, and creates the `GelloAgent`.
-- `get_action()` returns `[joints..., gripper]` (or joints only when `gripper_id < 0`), `action_dim` and `gripper_id` are exposed, and `close()` releases the agent reference.
+- `GelloDevice(port=None, joint_ids=..., joint_signs=..., start_joints=..., gripper_id=8, torque_joint_ids=None, joint_hold_modes=None, joint_hold_current_ma=300, joint_hold_drag_deg=2.0, joint_hold_drag_hz=50.0)` — lazily imports the `gello` package in `connect()`.
+- `connect()` reads the current leader-arm joints, computes the zero offsets, creates the `GelloAgent`, and configures the hold controller.
+- `torque_joint_ids` are rigidly locked (mode 3). `joint_hold_modes` (aligned with `joint_ids`) selects `none`, `compliant` (mode 5 + Goal Current, springs back), or `drag` (mode 5 + deadband re-anchor) per mapped leader joint. `joint_hold_current_ma` and `joint_hold_drag_deg` can be one value or one per joint. Drag shares the driver bus owned by `GelloAgent`.
+- `get_action()` returns `[joints..., gripper]` (or joints only when `gripper_id < 0`), `action_dim` and `gripper_id` are exposed, and `close()` stops the drag loop and releases the agent reference.
 
 ## Dependencies
 

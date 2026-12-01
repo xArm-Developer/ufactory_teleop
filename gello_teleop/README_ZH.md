@@ -145,7 +145,38 @@ TeleoperatorConfig:
 | `joint_signs` | 每个 Gello 关节的方向符号，长度必须与 `joint_ids` 一致。xArm7 未填写时默认全为 `1`。 |
 | `start_joints` | Gello 启动参考姿态对应的机器人关节角，单位度（由加载器转换为弧度），长度必须与 `joint_ids` 一致。 |
 | `gripper_id` | Gello 夹爪 Dynamixel ID。设置为 `-1` 表示不使用 Gello 夹爪。 |
-| `torque_joint_ids` | 需要开启力矩模式的 Dynamixel ID。常用于 xArm5/xArm6 映射中不参与控制但需要固定的 Gello 物理关节。 |
+| `torque_joint_ids` | 需要**刚性锁定**的未映射 Dynamixel ID（mode 3），不能与 `joint_ids` 或 `gripper_id` 重叠。 |
+| `joint_hold_modes` | `none`（自由）、`compliant` 或 `drag`；可统一设置，也可按 `joint_ids` 逐关节设置。 |
+| `joint_hold_current_ma` | compliant/drag 映射关节的 Goal Current，单位 mA；单值或按 `joint_ids` 列表。 |
+| `joint_hold_drag_deg` | drag 死区角度；单值或按 `joint_ids` 列表，默认 `2.0` 度。 |
+| `joint_hold_drag_hz` | drag 重锚循环频率，默认 `50` Hz。 |
+
+### 未映射关节的保持
+
+`torque_joint_ids` 由一个共享 Gello Dynamixel 总线的控制器驱动：
+
+```yaml
+TeleoperatorConfig:
+  joint_ids: [1, 2, 4, 5, 6, 7]
+  torque_joint_ids: [3]                    # 刚性锁定
+  joint_hold_modes: [none, none, compliant, compliant, drag, drag]  # 与 joint_ids 对齐
+  joint_hold_current_ma: [0, 0, 200, 200, 150, 150]                 # 单值或按关节列表
+  joint_hold_drag_deg: 2.0                                          # 单值或按关节列表
+  joint_hold_drag_hz: 50
+```
+
+- `torque_joint_ids`：Operating Mode 3，刚性锁定在启动位置。
+- `joint_ids` 对应 `joint_hold_modes: none`：保持自由（正常主手行为）。
+- `joint_ids` 对应 `compliant`：Operating Mode 5 + Goal Current，可被推动，松手回弹。
+- `joint_ids` 对应 `drag`：Operating Mode 5 + 死区，推过 `joint_hold_drag_deg` 后重锚目标，松手停在原地。
+- `joint_hold_modes` 必须与 `joint_ids` 等长；这里不允许 `rigid`，否则会锁死参与遥操作的关节。
+
+注意事项：
+
+- `drag` 重锚后位置误差接近 0，静止保持力矩也接近 0；需要托住重力负载时用 `compliant`。
+- `torque_joint_ids` 不能与 `joint_ids` 或 `gripper_id` 重叠。
+- 控制器使用 `GelloAgent` 内部的 Dynamixel 驱动，需要固定版本的 gello archive；不兼容版本会给出明确错误。
+- 建议先用 [`scripts/test_dynamixel_hold.py`](../scripts/test_dynamixel_hold.py) 在真机上调好电流和 drag 死区。
 
 ## 5. Gello 姿态对齐
 

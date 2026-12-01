@@ -20,7 +20,9 @@ class GelloTeleopDevice(TeleopDevice):
     def __init__(self, port=None, joint_ids=(1, 2, 3, 4, 5, 6, 7),
                  joint_signs=(1, 1, 1, 1, 1, 1, 1),
                  start_joints=(0, 0, 0, np.pi / 2, 0, np.pi / 2, 0),
-                 gripper_id=8, torque_joint_ids=None):
+                 gripper_id=8, torque_joint_ids=None,
+                 joint_hold_modes=None, joint_hold_current_ma=300,
+                 joint_hold_drag_deg=2.0, joint_hold_drag_hz=50.0):
         self._gripper_id = gripper_id
         self._device = GelloDevice(
             port=port,
@@ -29,6 +31,10 @@ class GelloTeleopDevice(TeleopDevice):
             start_joints=start_joints,
             gripper_id=gripper_id,
             torque_joint_ids=torque_joint_ids,
+            joint_hold_modes=joint_hold_modes,
+            joint_hold_current_ma=joint_hold_current_ma,
+            joint_hold_drag_deg=joint_hold_drag_deg,
+            joint_hold_drag_hz=joint_hold_drag_hz,
         )
 
     @property

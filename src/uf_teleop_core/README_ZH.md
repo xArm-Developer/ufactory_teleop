@@ -214,9 +214,10 @@ with PikaTeleopDevice(use_gripper=True) as device:
 
 `from uf_teleop_core.devices.gello import GelloDevice`
 
-- `GelloDevice(port=None, joint_ids=..., joint_signs=..., start_joints=..., gripper_id=8, torque_joint_ids=None)` —— 在 `connect()` 内延迟导入 `gello` 包。
-- `connect()` 读取当前主手关节角、计算零位偏移、按需开启力矩模式，并创建 `GelloAgent`。
-- `get_action()` 返回 `[joints..., gripper]`（`gripper_id < 0` 时仅关节），并暴露 `action_dim`、`gripper_id`；`close()` 释放 agent 引用。
+- `GelloDevice(port=None, joint_ids=..., joint_signs=..., start_joints=..., gripper_id=8, torque_joint_ids=None, joint_hold_modes=None, joint_hold_current_ma=300, joint_hold_drag_deg=2.0, joint_hold_drag_hz=50.0)` —— 在 `connect()` 内延迟导入 `gello` 包。
+- `connect()` 读取当前主手关节角、计算零位偏移、创建 `GelloAgent`，并配置保持控制器。
+- `torque_joint_ids` 为刚性锁定（mode 3）。`joint_hold_modes` 与 `joint_ids` 对齐，逐关节选择 `none`、`compliant`（mode 5 + Goal Current，松手回弹）或 `drag`（mode 5 + 死区重锚）。`joint_hold_current_ma`、`joint_hold_drag_deg` 可为单值或按关节列表。drag 共享 `GelloAgent` 持有的驱动总线。
+- `get_action()` 返回 `[joints..., gripper]`（`gripper_id < 0` 时仅关节），并暴露 `action_dim`、`gripper_id`；`close()` 停止 drag 循环并释放 agent 引用。
 
 ## 依赖
 

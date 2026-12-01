@@ -5,7 +5,7 @@ import time
 import logging
 import argparse
 import numpy as np
-from typing import Tuple
+from typing import Tuple, Union
 from dataclasses import dataclass
 
 from uf_teleop_core.config import load_config
@@ -24,7 +24,11 @@ class GelloTeleopConfig:
     joint_signs: Tuple[int, ...] = (1, 1, 1, 1, 1, 1, 1) # if follow the original open-sourced gello xarm7 setup
     start_joints: Tuple[float, ...] = (0, 0, 0, np.pi/2, 0, np.pi/2, 0)
     gripper_id: int = 8  # -1: no gripper
-    torque_joint_ids: Tuple[int, ...] = None  # the joints will activate torque mode.
+    torque_joint_ids: Tuple[int, ...] = None  # unmapped joints, rigidly locked
+    joint_hold_modes: Tuple[str, ...] = None  # per-joint modes aligned with joint_ids: none|compliant|drag
+    joint_hold_current_ma: Union[int, Tuple[int, ...]] = 300  # one value or one per joint_ids
+    joint_hold_drag_deg: Union[float, Tuple[float, ...]] = 2.0  # one value or one per joint_ids
+    joint_hold_drag_hz: float = 50.0           # drag re-anchor loop rate
 
 
 class UFRobotTeleop(object):
@@ -40,6 +44,10 @@ class UFRobotTeleop(object):
             start_joints=config.start_joints,
             gripper_id=config.gripper_id,
             torque_joint_ids=config.torque_joint_ids,
+            joint_hold_modes=config.joint_hold_modes,
+            joint_hold_current_ma=config.joint_hold_current_ma,
+            joint_hold_drag_deg=config.joint_hold_drag_deg,
+            joint_hold_drag_hz=config.joint_hold_drag_hz,
         )
         self.teleop.connect()
 

@@ -15,3 +15,10 @@ TeleoperatorConfig:
   start_joints: [0, 0, -90, 0, 90, 0]
   gripper_id: 8
   torque_joint_ids: [3]
+  # # 与 joint_ids 一一对应：none/自由、compliant、drag
+  joint_hold_modes: [drag, drag, drag, drag, drag, none]
+  # 与 joint_ids 一一对应的电流；单值会广播
+  joint_hold_current_ma: [10, 20, 15, 5, 5, 0]
+  # drag 死区，可单值或与 joint_ids 等长
+  joint_hold_drag_deg: 2.0
+  joint_hold_drag_hz: 50

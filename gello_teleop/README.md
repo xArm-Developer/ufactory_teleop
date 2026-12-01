@@ -145,7 +145,38 @@ TeleoperatorConfig:
 | `joint_signs` | Direction sign for each Gello joint. Length must match `joint_ids`. For xArm7, the default is all `1` if omitted. |
 | `start_joints` | Robot joint angles corresponding to the Gello startup reference pose, in degrees (converted to radians by the loader). Length must match `joint_ids`. |
 | `gripper_id` | Gello gripper Dynamixel ID. Set to `-1` to disable the Gello gripper. |
-| `torque_joint_ids` | Dynamixel IDs that should be put into torque mode. This is commonly used for physical Gello joints that are not mapped on xArm5/xArm6 setups. |
+| `torque_joint_ids` | Unmapped Dynamixel IDs that are rigidly locked (mode 3). Must not overlap `joint_ids` or `gripper_id`. |
+| `joint_hold_modes` | `none` (free), `compliant`, or `drag`; one mode for all `joint_ids`, or one per joint. |
+| `joint_hold_current_ma` | Goal Current for compliant/drag mapped joints, in mA; one value or one per `joint_ids` entry. |
+| `joint_hold_drag_deg` | Drag deadband in degrees; one value or one per `joint_ids` entry (default `2.0`). |
+| `joint_hold_drag_hz` | Drag re-anchor loop rate in Hz (default `50`). |
+
+### Holding Unmapped Joints
+
+`torque_joint_ids` are driven by a controller that shares the Gello Dynamixel bus:
+
+```yaml
+TeleoperatorConfig:
+  joint_ids: [1, 2, 4, 5, 6, 7]
+  torque_joint_ids: [3]                    # rigid lock
+  joint_hold_modes: [none, none, compliant, compliant, drag, drag]  # aligned with joint_ids
+  joint_hold_current_ma: [0, 0, 200, 200, 150, 150]                 # one value or per joint
+  joint_hold_drag_deg: 2.0                                          # one value or per joint
+  joint_hold_drag_hz: 50
+```
+
+- `torque_joint_ids`: Operating Mode 3, rigidly locked at the startup position.
+- `joint_ids` with `joint_hold_modes: none`: left free (normal leader-arm behavior).
+- `joint_ids` with `compliant`: Operating Mode 5 + Goal Current; the joint can be back-driven and springs back.
+- `joint_ids` with `drag`: Operating Mode 5 + deadband; pushing past `joint_hold_drag_deg` re-anchors the goal so the joint stays where released.
+- `joint_hold_modes` must be aligned with `joint_ids`; `rigid` is not allowed here because it would lock a teleoperation joint.
+
+Notes:
+
+- `drag` re-anchoring leaves ~zero position error, so the resting holding torque is near zero. Use `compliant` when a joint must hold a gravity load.
+- `torque_joint_ids` must not overlap `joint_ids` or `gripper_id`.
+- The controller uses the Dynamixel driver owned by `GelloAgent`; the pinned gello archive is required. An incompatible version raises a clear error.
+- Use [`scripts/test_dynamixel_hold.py`](../scripts/test_dynamixel_hold.py) to tune currents and the drag deadband on the real arm first.
 
 ## 5. Gello Pose Alignment
 
