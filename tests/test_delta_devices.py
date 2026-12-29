@@ -71,7 +71,7 @@ def _xbox_expected(values, direction, x_zero=False, y_zero=False, dx_zero=False,
 
 def test_xbox_delta_matches_original_formula():
     values = (0.3, -0.4, 0.5, 0.2, -0.1, 0.6)
-    buttons = dict(START=0, SELECT=0, A=0, B=0, X=0, Y=0)
+    buttons = dict(START=0, SELECT=0, A=0, B=0, X=0, Y=0, LB=0)
     for direction in (0, 90, 180, 270):
         device = XboxTeleopDevice(direction=direction)
         device._xbox = _FakeXbox(values, buttons)
@@ -83,7 +83,7 @@ def test_xbox_delta_matches_original_formula():
 def test_xbox_delta_axis_lock_buttons():
     values = (0.3, -0.4, 0.5, 0.2, -0.1, 0.6)
     device = XboxTeleopDevice(direction=0)
-    device._xbox = _FakeXbox(values, dict(START=0, SELECT=0, A=1, B=0, X=0, Y=0))
+    device._xbox = _FakeXbox(values, dict(START=0, SELECT=0, A=1, B=0, X=0, Y=0, LB=0))
     data = device.get_data()
     expected = _xbox_expected(values, 0, x_zero=True, y_zero=True, dx_zero=False, dy_zero=True)
     np.testing.assert_allclose(data.delta, expected, atol=1e-12)

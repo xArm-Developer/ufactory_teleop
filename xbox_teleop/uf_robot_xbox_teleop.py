@@ -47,6 +47,14 @@ class UFRobotTeleop(object):
         self.cartesian_pose_delta = [0, 0, 0, 0, 0, 0]
 
         self._motion_thread = None
+        self._lb_pressed = False
+
+    def _update_gripper(self, buttons):
+        """Toggle the gripper once per LB press."""
+        pressed = buttons['LB'] == 1
+        if pressed and not self._lb_pressed:
+            self.robot.toggle_digital_gripper()
+        self._lb_pressed = pressed
 
     def _robot_motion_loop(self):
         sleep_time = 1 / self.config.fps
@@ -152,6 +160,7 @@ class UFRobotTeleop(object):
                 continue
             axes = data.axes
             buttons = data.buttons
+            self._update_gripper(buttons)
 
             btn_left_pressed = buttons['START'] == 1
             btn_right_pressed = buttons['SELECT'] == 1

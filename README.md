@@ -13,7 +13,7 @@ Five independent solutions are available:
 | [Pika Sense Teleoperation](pika_teleop/README.md) | Pika Sense handheld clamp | Cartesian | Required: Vive Tracker + Lighthouse base stations | xArm Gripper (G1/G2), BIO Gripper G2, Pika Gripper, Robotiq Gripper |
 | [UMI Teleoperation](umi_teleop/README.md) | FastUMI | Cartesian (single/dual arm) | Optional: UMI built-in SLAM or Vive Tracker | xArm Gripper (G1/G2), BIO Gripper G2, Pika Gripper, Robotiq Gripper |
 | [Gello Teleoperation](gello_teleop/README.md) | Gello leader arm (Dynamixel servos) | Joint | None | xArm Gripper (G1/G2), BIO Gripper G2, Pika Gripper, Robotiq Gripper (plus optional Gello-side Dynamixel gripper) |
-| [Xbox Controller Teleoperation](xbox_teleop/README.md) | Xbox-compatible gamepad | Cartesian | None | Gripper not controlled |
+| [Xbox Controller Teleoperation](xbox_teleop/README.md) | Xbox-compatible gamepad | Cartesian | None | Digital output gripper |
 | [SpaceMouse Teleoperation](spacemouse_teleop/README.md) | 3Dconnexion SpaceMouse | Cartesian | None | Gripper not controlled |
 
 ## Get the Code

@@ -35,6 +35,7 @@ The configuration path can also be supplied with the short option `-c`.
 | Hold `SELECT` alone | Move the robot to its configured home position |
 | Briefly press and release `START` | Toggle the default Z/Yaw direction |
 | D-pad up / down | Set Z/Yaw motion direction positive / negative while pressed |
+| `LB` | Toggle the gripper (`gripper_type: 20` only); works before activation. The gripper opens at startup |
 | Left stick (`X`, `Y` axes) | Selects the corresponding X/Y translation input when moved |
 | Right stick (`RX`, `RY` axes) | Controls roll/pitch when the corresponding rotational axis is enabled |
 | Triggers (`Z`, `RZ` axes) | Control Z translation and yaw |
@@ -44,6 +45,10 @@ The configuration path can also be supplied with the short option `-c`.
 With no face-axis selector held, the controller can command the available translation and rotation axes together. `direction` rotates the XY/roll/pitch mapping to match the operator's orientation. D-pad left/right do not alter the Z/Yaw sign.
 
 Motion is sent as Cartesian targets in robot mode 7. Returning all axes to neutral stops the active motion. A controller disconnect also clears the active motion and deactivates control; reconnect the device and activate control again.
+
+On Linux `START` and `SELECT` are swapped: `START` above is the physical View/Back button, `SELECT` is Menu/Start.
+
+For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`.
 
 ## Configuration
 

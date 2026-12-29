@@ -22,6 +22,10 @@ class GripperType(IntEnum):
     BioGripperG2 = 3
     PikaGripper = 10
     RobotiqGripper = 11
+    DigitalIOGripper = 20  # opened/closed by a tool digital output (FRIDA)
+
+
+DIGITAL_GRIPPER_IO = 1  # tool digital output: 1 closes, 0 opens
 
 
 @dataclass
@@ -51,7 +55,7 @@ class UFRobotConfig:
     robot_mode: int = 7         # 1: servo motion mode, 7: (default) cartesian online trajectory planning mode
     robot_speed: int = 250
     robot_acc: int = 1000
-    gripper_type: int = 0       # 1: xArm Gripper, 2: xArm Gripper G2, 10: Pika Gripper, 11: Robotiq 2F-85
+    gripper_type: int = 0       # 1: xArm Gripper, 2: xArm Gripper G2, 10: Pika Gripper, 11: Robotiq 2F-85, 20: tool digital output
     gripper_port: str = None    # only used by pika gripper (gripper_type=10)
     gripper_speed: int = -1     # auto
     gripper_force: int = -1     # auto
@@ -96,6 +100,8 @@ class UFRobot(RobotDevice):
             gripper_speed = 255 if self.config.gripper_speed < 0 else min(max(1, self.config.gripper_speed), 255)
             gripper_force = 255 if self.config.gripper_force < 0 else min(max(1, self.config.gripper_force), 255)
             self._gripper_param = GripperParam('RobotiqGripper', open_pos=0, close_pos=0xFF, speed=gripper_speed, force=gripper_force)
+        elif self._gripper_type == GripperType.DigitalIOGripper:
+            self._gripper_param = GripperParam('DigitalIOGripper', open_pos=0, close_pos=1)
         else: # no gripper or not support
             self._gripper_type = 0
             self._gripper_param = GripperParam('NoGripper', open_pos=0, close_pos=0, speed=0, force=0)
@@ -178,6 +184,13 @@ class UFRobot(RobotDevice):
                 self.real_arm.robotiq_set_activate(wait=True)
                 if init_gripper_pose:
                     self.real_arm.robotiq_set_position(self._gripper_param.open_pos, wait=True)
+            elif self._gripper_type == GripperType.DigitalIOGripper:
+                # Otherwise every stop (e.g. releasing the sticks) resets the output and opens the gripper
+                code = self.real_arm.config_tgpio_reset_when_stop(False)
+                if code != 0:
+                    raise RuntimeError(f"config_tgpio_reset_when_stop failed: code={code}")
+                if init_gripper_pose:
+                    self.real_arm.set_tgpio_digital(DIGITAL_GRIPPER_IO, self._gripper_param.open_pos, sync=False)
             if init_gripper_pose:
                 self._gripper_param.grippos = self._gripper_param.open_pos
                 self._gripper_param.gripper_norm = self._gripper_param.open_pos
@@ -186,6 +199,21 @@ class UFRobot(RobotDevice):
             if err_warn[0] != 0:
                 raise RuntimeError(f"Failed to set correct state to Gripper! Controller Error code: {err_warn[0]} !")
     
+    def toggle_digital_gripper(self):
+        """Close the DigitalIOGripper if the last accepted command opened it, and vice versa."""
+        if self._gripper_type != GripperType.DigitalIOGripper:
+            return
+        if self.real_arm.error_code != 0:
+            logger.warning("Gripper ignored: clear the arm error first")
+            return
+        if self.real_arm.state in (4, 5):  # stopped: the SDK refuses tool outputs
+            self.real_arm.set_state(0)
+        value = 1 - int(self._gripper_param.gripper_norm)
+        code = self.real_arm.set_tgpio_digital(DIGITAL_GRIPPER_IO, value, sync=False)
+        if code == 0:
+            self._gripper_param.gripper_norm = value
+        logger.info(f"Gripper {'close' if value else 'open'}: code={code}")
+
     def get_position(self, is_axis_angle=False):
         if is_axis_angle:
             code, pos = self.real_arm.get_position_aa(is_radian=True)

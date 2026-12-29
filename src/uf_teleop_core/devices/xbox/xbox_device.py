@@ -77,6 +77,7 @@ class _JoyButtons:
     A: _JoyItem
     X: _JoyItem
     Y: _JoyItem
+    LB: _JoyItem
 
 
 @dataclass
@@ -112,6 +113,7 @@ class XBoxDevice(threading.Thread):
             A=_JoyItem('BTN_A', 0, 0),
             X=_JoyItem('BTN_X', 0, 0),
             Y=_JoyItem('BTN_Y', 0, 0),
+            LB=_JoyItem('BTN_LB', 0, 0),
         )
         self.direction = _JoyDirection(
             X=_JoyItem('DIRCETION_X', 0, 0), # -1/0/1
@@ -132,6 +134,7 @@ class XBoxDevice(threading.Thread):
             'BTN_SOUTH': self.buttons.A,
             'BTN_WEST': self.buttons.X,
             'BTN_NORTH': self.buttons.Y,
+            'BTN_TL': self.buttons.LB,
         }
 
     @property
@@ -177,6 +180,7 @@ class XBoxDevice(threading.Thread):
             (self.buttons.B, (evdev.ecodes.BTN_B,)),
             (self.buttons.X, (evdev.ecodes.BTN_X,)),
             (self.buttons.Y, (evdev.ecodes.BTN_Y,)),
+            (self.buttons.LB, (evdev.ecodes.BTN_TL,)),
         ]
         for target, codes in btn_targets:
             for code in codes:
@@ -310,7 +314,7 @@ class XBoxDevice(threading.Thread):
                     #     self.direction.Y.timestamp = timestamp
                     #     # self.logger.info('按下向上' if ev_state == -1 else '按下向下' if ev_state == 1 else '松开')
                 elif ev_type == 'Key':
-                    if ev_code in ['BTN_START', 'BTN_SELECT', 'BTN_EAST', 'BTN_SOUTH', 'BTN_WEST', 'BTN_NORTH']:
+                    if ev_code in ['BTN_START', 'BTN_SELECT', 'BTN_EAST', 'BTN_SOUTH', 'BTN_WEST', 'BTN_NORTH', 'BTN_TL']:
                         button = self.__joy_map[ev_code]
                         button.value = ev_state
                         button.timestamp = timestamp

@@ -101,7 +101,7 @@ Import from the subpackages explicitly, for example `from uf_teleop_core.robot i
 | `start_joints` | Joint angles the arm moves to at startup, in radians (the YAML loader converts from degrees). |
 | `start_tcp_pose` | Optional. TCP pose `[x, y, z, roll, pitch, yaw]` to move to after `start_joints`; position in mm, orientation in radians (the YAML loader converts from degrees). |
 
-`GripperType` values: `NoGripper=0`, `xArmGripper=1`, `xArmGripperG2=2`, `BioGripperG2=3`, `PikaGripper=10`, `RobotiqGripper=11`.
+`GripperType` values: `NoGripper=0`, `xArmGripper=1`, `xArmGripperG2=2`, `BioGripperG2=3`, `PikaGripper=10`, `RobotiqGripper=11`, `DigitalIOGripper=20` (tool digital output 1; Xbox `LB` only).
 
 ### UFRobot
 

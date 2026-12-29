@@ -1,0 +1,16 @@
+angle_unit: deg
+
+RobotConfig:
+  robot_ip: "192.168.31.180"
+  gripper_type: 20  # tool digital output, toggled with LB
+  start_joints: [0, -30, -23, 0, 53, 0]
+  start_tcp_pose: [300, 0, 300, 180, 0, 0]
+
+TeleoperatorConfig:
+  fps: 30
+  leveling_speed: 45
+  homing_speed: 45
+  cartesian_speed: 200
+  direction: 0
+  axes_deadzone: [0.15, 0.15, 0.1, 0.2, 0.2, 0.1]
+  max_distances: [500, 500, 500, 60, 60, 60]

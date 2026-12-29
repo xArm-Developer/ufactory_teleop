@@ -107,6 +107,7 @@ class XboxTeleopDevice(TeleopDevice):
                 'B': int(buttons.B.value),
                 'X': int(buttons.X.value),
                 'Y': int(buttons.Y.value),
+                'LB': int(buttons.LB.value),
                 'DPAD_X': int(xbox.direction.X.value),
                 'DPAD_Y': int(xbox.direction.Y.value),
             },
