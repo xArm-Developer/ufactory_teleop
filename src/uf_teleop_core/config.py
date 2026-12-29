@@ -8,6 +8,7 @@ so ``load_config`` normalizes user-facing values at the boundary:
 - ``RobotConfig.start_joints`` (all values)
 - ``RobotConfig.start_tcp_pose[3:6]`` (orientation only; xyz stays mm)
 - ``TeleoperatorConfig.start_joints`` (gello)
+- ``TeleoperatorConfig.home_joints`` (xbox)
 - ``TeleoperatorConfig.tracker_to_robot_eef[3:6]``
 - ``TeleoperatorConfig.robot_base_pose[3:6]``
 
@@ -50,8 +51,9 @@ def _normalize_section(robot_cfg, teleop_cfg, unit, explicit):
             if robot_cfg.get('start_tcp_pose') is not None:
                 robot_cfg['start_tcp_pose'] = _convert_orientation(robot_cfg['start_tcp_pose'], math.radians)
         if teleop_cfg:
-            if teleop_cfg.get('start_joints') is not None:
-                teleop_cfg['start_joints'] = [math.radians(v) for v in teleop_cfg['start_joints']]
+            for key in ('start_joints', 'home_joints'):
+                if teleop_cfg.get(key) is not None:
+                    teleop_cfg[key] = [math.radians(v) for v in teleop_cfg[key]]
             if teleop_cfg.get('tracker_to_robot_eef') is not None:
                 teleop_cfg['tracker_to_robot_eef'] = _convert_orientation(
                     teleop_cfg['tracker_to_robot_eef'], math.radians)

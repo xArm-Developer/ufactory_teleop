@@ -10,6 +10,7 @@ TeleoperatorConfig:
   fps: 30
   leveling_speed: 45
   homing_speed: 45
+  home_joints: [-90, -80, -70, 0, 50, 45]  # table_stare, from frida_constants/xarm_configurations.py
   cartesian_speed: 200
   direction: 0
   axes_deadzone: [0.15, 0.15, 0.1, 0.2, 0.2, 0.1]

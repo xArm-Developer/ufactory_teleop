@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import time
+import math
 import logging
 import argparse
 import threading
@@ -21,6 +22,7 @@ class XBoxTeleopConfig:
     fps: int = 30
     leveling_speed: int = 45
     homing_speed: int = 45
+    home_joints: Tuple[float, ...] = None  # rad; None: all joints to 0
     cartesian_speed: int = 200
     direction: int = 0  # 0: default, 90: rotate left, 180: rotate 180, 270: rotate right
     axes_deadzone: Tuple[int, ...] = (0.15, 0.15, 0.1, 0.2, 0.2, 0.1)
@@ -56,6 +58,13 @@ class UFRobotTeleop(object):
             self.robot.toggle_digital_gripper()
         self._lb_pressed = pressed
 
+    def _go_home(self):
+        if self.config.home_joints is None:
+            self.arm.move_gohome(speed=self.config.homing_speed)
+        else:
+            self.arm.set_servo_angle(angle=self.config.home_joints, is_radian=True,
+                                     speed=math.radians(self.config.homing_speed))
+
     def _robot_motion_loop(self):
         sleep_time = 1 / self.config.fps
         logger.info(f"[XBox] Robot motion loop started with {self.config.fps} FPS.")
@@ -89,7 +98,7 @@ class UFRobotTeleop(object):
                     self.arm.set_servo_angle(angle=angles, speed=self.config.leveling_speed)
                 else:  # zeroing
                     logger.info(f"[XBox] Homing started")
-                    self.arm.move_gohome(speed=self.config.homing_speed)
+                    self._go_home()
 
                 self._motion_type = -self._motion_type
                 continue

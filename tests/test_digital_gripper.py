@@ -1,8 +1,11 @@
 import importlib.util
+import math
 from pathlib import Path
 from unittest.mock import MagicMock, call
 
 import pytest
+
+from uf_teleop_core.config import load_config
 
 pytest.importorskip('xarm')
 from uf_teleop_core.robot import uf_robot  # noqa: E402
@@ -27,6 +30,13 @@ def make(monkeypatch):
 
 def _values(arm):
     return [c.args for c in arm.set_tgpio_digital.call_args_list]
+
+
+def _load_entry():
+    spec = importlib.util.spec_from_file_location('xbox_entry', ENTRY)
+    entry = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(entry)
+    return entry
 
 
 def test_startup_keeps_output_on_stop_then_opens(make):
@@ -65,11 +75,27 @@ def test_other_gripper_types_ignore_lb(make):
 
 
 def test_lb_toggles_once_per_press():
-    spec = importlib.util.spec_from_file_location('xbox_entry', ENTRY)
-    entry = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(entry)
+    entry = _load_entry()
     teleop = entry.UFRobotTeleop.__new__(entry.UFRobotTeleop)
     teleop.robot, teleop._lb_pressed = MagicMock(), False
     for lb in (0, 1, 1, 0, 1):
         teleop._update_gripper({'LB': lb})
     assert teleop.robot.toggle_digital_gripper.call_count == 2
+
+
+def test_frida_home_is_table_stare_and_default_is_unchanged():
+    entry = _load_entry()
+    teleop = entry.UFRobotTeleop.__new__(entry.UFRobotTeleop)
+    teleop.arm = MagicMock()
+    config = load_config(ENTRY.parent / 'config' / 'frida_xbox_teleop.yaml')
+    teleop.config = entry.XBoxTeleopConfig(**config['TeleoperatorConfig'])
+    teleop._go_home()
+    sent = teleop.arm.set_servo_angle.call_args.kwargs
+    assert sent['is_radian'] is True
+    assert [math.degrees(v) for v in sent['angle']] == pytest.approx([-90, -80, -70, 0, 50, 45])
+    assert math.degrees(sent['speed']) == pytest.approx(45)
+    teleop.arm.move_gohome.assert_not_called()
+
+    teleop.config = entry.XBoxTeleopConfig()
+    teleop._go_home()
+    teleop.arm.move_gohome.assert_called_once_with(speed=45)

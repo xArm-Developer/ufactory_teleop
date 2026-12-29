@@ -48,7 +48,7 @@ Motion is sent as Cartesian targets in robot mode 7. Returning all axes to neutr
 
 On Linux `START` and `SELECT` are swapped: `START` above is the physical View/Back button, `SELECT` is Menu/Start.
 
-For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`.
+For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`; its home is `table_stare`.
 
 ## Configuration
 
@@ -61,6 +61,7 @@ For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`.
 | `fps` | Cartesian command loop frequency | `30` |
 | `leveling_speed` | Speed used by the leveling action; follows `angle_unit` (deg/s in the bundled config) | `45` |
 | `homing_speed` | Speed used by the home action; follows `angle_unit` (deg/s in the bundled config) | `45` |
+| `home_joints` | Joint angles for the home action; follows `angle_unit`. All joints go to 0 if omitted | omitted |
 | `cartesian_speed` | Cartesian motion speed, in mm/s (not affected by `angle_unit`) | `200` |
 | `direction` | XY mapping orientation: `0`, `90`, `180`, or `270` degrees | `0` |
 | `axes_deadzone` | Per-axis deadzone in `[X, Y, Z, RX, RY, RZ]` order | `[0.15, 0.15, 0.1, 0.2, 0.2, 0.1]` |
