@@ -48,7 +48,7 @@ Motion is sent as Cartesian targets in robot mode 7. Returning all axes to neutr
 
 On Linux `START` and `SELECT` are swapped: `START` above is the physical View/Back button, `SELECT` is Menu/Start.
 
-For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`; its home is `table_stare`.
+For FRIDA (RoBorregos) use `config/frida_xbox_teleop.yaml`; it starts at and homes to `table_stare`.
 
 ## Configuration
 

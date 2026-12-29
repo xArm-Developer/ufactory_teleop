@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, call
 import pytest
 
 from uf_teleop_core.config import load_config
+from uf_teleop_core.teleop import XboxTeleopDevice
 
 pytest.importorskip('xarm')
 from uf_teleop_core.robot import uf_robot  # noqa: E402
@@ -17,13 +18,13 @@ ENTRY = Path(__file__).resolve().parents[1] / 'xbox_teleop' / 'uf_robot_xbox_tel
 def make(monkeypatch):
     monkeypatch.setattr(uf_robot.time, 'sleep', lambda _: None)
 
-    def _make(gripper_type=20):
+    def _make(gripper_type=20, **config):
         arm = MagicMock(connected=True, error_code=0, state=2)
         arm.get_err_warn_code.return_value = (0, [0, 0])
         arm.config_tgpio_reset_when_stop.return_value = 0
         arm.set_tgpio_digital.return_value = 0
         monkeypatch.setattr(uf_robot, 'XArmAPI', lambda ip: arm)
-        return uf_robot.UFRobot(uf_robot.UFRobotConfig(gripper_type=gripper_type)), arm
+        return uf_robot.UFRobot(uf_robot.UFRobotConfig(gripper_type=gripper_type, **config)), arm
 
     return _make
 
@@ -99,3 +100,25 @@ def test_frida_home_is_table_stare_and_default_is_unchanged():
     teleop.config = entry.XBoxTeleopConfig()
     teleop._go_home()
     teleop.arm.move_gohome.assert_called_once_with(speed=45)
+
+
+def test_frida_starts_at_home_with_joint_motion_only(make):
+    config = load_config(ENTRY.parent / 'config' / 'frida_xbox_teleop.yaml')
+    assert config['RobotConfig']['start_joints'] == config['TeleoperatorConfig']['home_joints']
+    _, arm = make(**config['RobotConfig'])
+    assert arm.set_servo_angle.call_args.kwargs['angle'] == config['TeleoperatorConfig']['home_joints']
+    arm.set_position.assert_not_called()
+
+
+def test_frida_stick_forward_is_minus_y_and_right_is_minus_x():
+    config = load_config(ENTRY.parent / 'config' / 'frida_xbox_teleop.yaml')['TeleoperatorConfig']
+    device = XboxTeleopDevice(max_distances=config['max_distances'], direction=config['direction'])
+    device._xbox = xbox = MagicMock(connected=True)
+    for item in (*(getattr(xbox.axes, a) for a in ('X', 'Y', 'Z', 'RX', 'RY', 'RZ')),
+                 *(getattr(xbox.buttons, b) for b in ('START', 'SELECT', 'A', 'B', 'X', 'Y', 'LB')),
+                 xbox.direction.X, xbox.direction.Y):
+        item.value = 0
+    xbox.axes.Y.value = 1  # forward
+    assert list(device.get_data().delta[:3]) == [0, -500, 0]
+    xbox.axes.Y.value, xbox.axes.X.value = 0, 1  # right
+    assert list(device.get_data().delta[:3]) == [-500, 0, 0]
